@@ -960,7 +960,7 @@ export default function Page() {
           <div className="hero-mark">
             <img src="/nuclear-academy-emblem.png" alt="Nuclear Academy logo" />
           </div>
-          <h1>Nuclear Academy</h1>
+          <h1 className="hero-title"><img src="/images/monochrome-academy-title.png" alt="Monochrome Academy" width={1024} height={183} /></h1>
           <p className="hero-copy">A friendly school for every student :D</p>
           <form className="hero-search" onSubmit={navigate}>
             <Search />
