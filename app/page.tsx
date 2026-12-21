@@ -958,7 +958,7 @@ export default function Page() {
         {!activeUrl && (
         <div className="home-content">
           <div className="hero-mark">
-            <img src="/images/pentagram-icon.png" alt="Monochrome Academy logo" width={200} height={200} />
+            <img src="/images/moon-icon.webp" alt="Monochrome Academy logo" width={220} height={220} />
           </div>
           <h1 className="hero-title"><img src="/images/monochrome-academy-title.png" alt="Monochrome Academy" width={1024} height={183} /></h1>
           <p className="hero-copy">A friendly school for every student :D</p>
