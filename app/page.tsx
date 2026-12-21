@@ -221,7 +221,7 @@ export default function Page() {
   const [antiClose, setAntiClose] = useState(false)
   const [customCursor, setCustomCursor] = useState(false)
   const [backgroundColor, setBackgroundColor] = useState('#7eff84')
-  const [backgroundImage, setBackgroundImage] = useState('')
+  const [backgroundImage, setBackgroundImage] = useState('/backgrounds/tetons-snake-river.jpg')
   const [cloakName, setCloakName] = useState('Nuclear Academy')
   const [cloakLogo, setCloakLogo] = useState('/nuclear-academy-emblem.png')
   const importInput = useRef<HTMLInputElement>(null)
@@ -725,7 +725,7 @@ export default function Page() {
   }
 
   function resetSettings() {
-    setPanicUrl('https://www.google.com'); setPanicCombo('Control+Shift+X'); setAntiClose(false); setCustomCursor(false); setBackgroundColor('#7eff84'); setBackgroundImage(''); setCloakName('Nuclear Academy'); setCloakLogo('/nuclear-academy-emblem.png'); setSelectedBrowser('google')
+    setPanicUrl('https://www.google.com'); setPanicCombo('Control+Shift+X'); setAntiClose(false); setCustomCursor(false); setBackgroundColor('#7eff84'); setBackgroundImage('/backgrounds/tetons-snake-river.jpg'); setCloakName('Nuclear Academy'); setCloakLogo('/nuclear-academy-emblem.png'); setSelectedBrowser('google')
   }
 
   function handleBackgroundImage(event: React.ChangeEvent<HTMLInputElement>) {
