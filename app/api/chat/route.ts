@@ -1,7 +1,8 @@
 import { auth, currentUser } from '@clerk/nextjs/server'
-import { and, asc, eq, isNull } from 'drizzle-orm'
+import { and, desc, eq, isNull } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
 import { isUuid } from '@/lib/community/access'
+import { BLOCKED_WORD_ERROR, containsBlockedWord, getChatRestriction } from '@/lib/community/chat-moderation'
 import { db } from '@/lib/db'
 import { chatMessages, communityChannels, communityServerChannels, communityServerMembers, communityServers, userProfiles } from '@/lib/db/schema'
 import { sql } from 'drizzle-orm'
@@ -13,9 +14,11 @@ const messageFields = {
   initials: sql<string>`left(${chatMessages.displayName}, 1)`,
   color: chatMessages.avatarColor,
   text: chatMessages.message,
-  time: sql<string>`to_char(${chatMessages.createdAt}, 'Mon DD, YYYY at HH12:MI AM')`,
+  createdAt: chatMessages.createdAt,
   avatarUrl: chatMessages.avatarUrl,
 }
+
+const HISTORY_LIMIT = 200
 
 function validChannelName(channel: string) {
   return channel.length > 0 && channel.length <= 40
@@ -60,9 +63,9 @@ export async function GET(request: Request) {
     const messages = await db.select(messageFields)
       .from(chatMessages)
       .where(and(eq(chatMessages.serverId, serverId), eq(chatMessages.serverChannelId, serverChannelId)))
-      .orderBy(asc(chatMessages.createdAt))
-      .limit(200)
-    return NextResponse.json({ messages })
+      .orderBy(desc(chatMessages.createdAt))
+      .limit(HISTORY_LIMIT)
+    return NextResponse.json({ messages: messages.reverse() })
   }
 
   if (channelName !== 'general') {
@@ -76,9 +79,9 @@ export async function GET(request: Request) {
   const messages = await db.select(messageFields)
     .from(chatMessages)
     .where(and(eq(chatMessages.channel, channelName), isNull(chatMessages.serverId)))
-    .orderBy(asc(chatMessages.createdAt))
-    .limit(200)
-  return NextResponse.json({ messages })
+    .orderBy(desc(chatMessages.createdAt))
+    .limit(HISTORY_LIMIT)
+  return NextResponse.json({ messages: messages.reverse() })
 }
 
 export async function POST(request: Request) {
@@ -94,6 +97,11 @@ export async function POST(request: Request) {
   } | null
   const message = typeof body?.message === 'string' ? body.message.trim() : ''
   if (!message || message.length > 2000) return NextResponse.json({ error: 'Message must be between 1 and 2000 characters.' }, { status: 400 })
+  if (containsBlockedWord(message)) return NextResponse.json({ error: BLOCKED_WORD_ERROR }, { status: 400 })
+
+  const user = await currentUser()
+  const restriction = getChatRestriction(user?.publicMetadata)
+  if (restriction) return NextResponse.json({ error: restriction }, { status: 403 })
 
   const channelName = typeof body?.channel === 'string' ? body.channel.trim() : 'general'
   if (!validChannelName(channelName)) return NextResponse.json({ error: 'Invalid channel.' }, { status: 400 })
@@ -133,7 +141,6 @@ export async function POST(request: Request) {
     if (!allowed) return NextResponse.json({ error: 'Text channel not found.' }, { status: 404 })
   }
 
-  const user = await currentUser()
   const [savedProfile] = await db.select({ displayName: userProfiles.displayName, avatarPath: userProfiles.avatarPath })
     .from(userProfiles)
     .where(eq(userProfiles.clerkUserId, userId))

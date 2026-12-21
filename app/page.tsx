@@ -898,6 +898,7 @@ export default function Page() {
               </nav>
             </div>}
             <LiveChat
+              key={`${activeServerId ?? 'global'}:${activeServerChannelId ?? activeTextChannel}`}
               channel={activeTextChannel}
               serverId={activeServerId}
               serverChannelId={activeServerChannelId}

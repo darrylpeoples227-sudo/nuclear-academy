@@ -1,8 +1,9 @@
 'use client'
 
-import { FormEvent, useState } from 'react'
+import { FormEvent, useEffect, useRef, useState } from 'react'
 import useSWR from 'swr'
 import { Hash, Pencil, Plus, Send, Smile, Trash2 } from 'lucide-react'
+import { BLOCKED_WORD_ERROR, containsBlockedWord } from '@/lib/community/chat-moderation'
 
 type ChatMessage = {
   id: string
@@ -11,9 +12,18 @@ type ChatMessage = {
   initials: string
   color: string
   text: string
-  time: string
+  createdAt: string
   avatarUrl?: string | null
 }
+
+const timeFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+
+function formatMessageTime(value: string) {
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? '' : timeFormatter.format(date)
+}
+
+const SCROLL_STICK_THRESHOLD = 120
 
 type ChatResponse = { messages: ChatMessage[] }
 
@@ -51,15 +61,35 @@ export function LiveChat({ channel, serverId, serverChannelId, serverName, userI
     dedupingInterval: 1000,
   })
   const messages: ChatMessage[] = data?.messages ?? []
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const stickToBottom = useRef(true)
+  const lastMessageId = messages.at(-1)?.id
+
+  useEffect(() => {
+    const container = scrollRef.current
+    if (container && stickToBottom.current) container.scrollTop = container.scrollHeight
+  }, [lastMessageId])
+
+  function handleScroll() {
+    const container = scrollRef.current
+    if (!container) return
+    stickToBottom.current = container.scrollHeight - container.scrollTop - container.clientHeight < SCROLL_STICK_THRESHOLD
+  }
+
+  function cancelEditing() {
+    setEditingMessageId(null)
+    setEditingMessageText('')
+  }
 
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const text = input.trim()
     if (!text || sending) return
-    if (/\bmessage\b/i.test(text)) {
-      setActionError('That word is blocked by message moderation.')
+    if (containsBlockedWord(text)) {
+      setActionError(BLOCKED_WORD_ERROR)
       return
     }
+    stickToBottom.current = true
     setActionError('')
     setSending(true)
     try {
@@ -82,6 +112,10 @@ export function LiveChat({ channel, serverId, serverChannelId, serverName, userI
   async function saveEditedMessage(id: string) {
     const text = editingMessageText.trim()
     if (!text || !userId) return
+    if (containsBlockedWord(text)) {
+      setActionError(BLOCKED_WORD_ERROR)
+      return
+    }
     setActionError('')
     try {
       const response = await fetch(`/api/chat/${encodeURIComponent(id)}`, {
@@ -93,11 +127,10 @@ export function LiveChat({ channel, serverId, serverChannelId, serverName, userI
       if (!response.ok) throw new Error(result.error || 'Message could not be updated.')
       await mutate((current: ChatResponse | undefined) => ({
         messages: (current?.messages ?? []).map((message: ChatMessage) => message.id === id
-          ? { ...message, text: result.message.text, time: result.message.time }
+          ? { ...message, text: result.message.text }
           : message),
       }), { revalidate: false })
-      setEditingMessageId(null)
-      setEditingMessageText('')
+      cancelEditing()
     } catch (cause) {
       setActionError(cause instanceof Error ? cause.message : 'Message could not be updated.')
     }
@@ -111,7 +144,7 @@ export function LiveChat({ channel, serverId, serverChannelId, serverName, userI
       const result = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(result.error || 'Message could not be deleted.')
       await mutate((current: ChatResponse | undefined) => ({ messages: (current?.messages ?? []).filter((message: ChatMessage) => message.id !== id) }), { revalidate: false })
-      if (editingMessageId === id) setEditingMessageId(null)
+      if (editingMessageId === id) cancelEditing()
     } catch (cause) {
       setActionError(cause instanceof Error ? cause.message : 'Message could not be deleted.')
     }
@@ -125,7 +158,7 @@ export function LiveChat({ channel, serverId, serverChannelId, serverName, userI
           <span aria-hidden="true" />{error ? 'Reconnecting' : 'Live'}
         </span>
       </header>
-      <div className="discord-messages" aria-live="polite" aria-relevant="additions text">
+      <div className="discord-messages" ref={scrollRef} onScroll={handleScroll} aria-live="polite" aria-relevant="additions text">
         <div className="channel-welcome"><div className="welcome-hash"><Hash aria-hidden="true" /></div><h1>Welcome to #{channel}!</h1><p>This is the beginning of this channel.</p></div>
         {actionError && <p className="chat-action-error" role="alert">{actionError}</p>}
         {error && <p className="chat-action-error" role="status">Live updates disconnected. Reconnecting…</p>}
@@ -141,7 +174,7 @@ export function LiveChat({ channel, serverId, serverChannelId, serverName, userI
               </div>
               <div className="message-content">
                 <div className="message-meta">
-                  <strong>{message.name}</strong><time>{message.time}</time>
+                  <strong>{message.name}</strong><time dateTime={message.createdAt}>{formatMessageTime(message.createdAt)}</time>
                   <div className="message-actions">
                     {isOwnMessage && <button type="button" aria-label={`Edit message from ${message.name}`} onClick={() => { setEditingMessageId(message.id); setEditingMessageText(message.text); setActionError('') }}><Pencil aria-hidden="true" /></button>}
                     {canDeleteMessage && <button type="button" aria-label={`Delete message from ${message.name}`} onClick={() => void deleteMessage(message.id)}><Trash2 aria-hidden="true" /></button>}
@@ -153,12 +186,15 @@ export function LiveChat({ channel, serverId, serverChannelId, serverName, userI
                       aria-label="Edit your message"
                       value={editingMessageText}
                       onChange={(event) => setEditingMessageText(event.target.value)}
-                      onKeyDown={(event) => { if (event.key === 'Enter' && (event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault() }}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape') cancelEditing()
+                        if (event.key === 'Enter' && (event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault()
+                      }}
                       maxLength={2000}
                       autoFocus
                     />
                     <button type="submit" disabled={!editingMessageText.trim()}>Save</button>
-                    <button type="button" onClick={() => setEditingMessageId(null)}>Cancel</button>
+                    <button type="button" onClick={cancelEditing}>Cancel</button>
                   </form>
                 ) : <p>{message.text}</p>}
               </div>

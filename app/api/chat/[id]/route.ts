@@ -1,6 +1,7 @@
 import { auth, currentUser } from '@clerk/nextjs/server'
 import { Pool } from 'pg'
 import { NextResponse } from 'next/server'
+import { BLOCKED_WORD_ERROR, containsBlockedWord, getChatRestriction } from '@/lib/community/chat-moderation'
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL })
 const OWNER_EMAIL = 'darrylpeoples227@gmail.com'
@@ -17,17 +18,21 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const { id } = await params
   if (!UUID_PATTERN.test(id)) return NextResponse.json({ error: 'Invalid message.' }, { status: 400 })
 
-  const body = await request.json()
-  const message = typeof body.message === 'string' ? body.message.trim() : ''
+  const body = await request.json().catch(() => null) as { message?: unknown } | null
+  const message = typeof body?.message === 'string' ? body.message.trim() : ''
   if (!message || message.length > 2000) {
     return NextResponse.json({ error: 'Message must be between 1 and 2000 characters.' }, { status: 400 })
   }
+  if (containsBlockedWord(message)) return NextResponse.json({ error: BLOCKED_WORD_ERROR }, { status: 400 })
+
+  const user = await currentUser()
+  const restriction = getChatRestriction(user?.publicMetadata)
+  if (restriction) return NextResponse.json({ error: restriction }, { status: 403 })
 
   const result = await pool.query(
     `UPDATE public.chat_messages SET message = $1
      WHERE id = $2 AND clerk_user_id = $3
-     RETURNING id, clerk_user_id AS "userId", message AS text,
-       to_char(created_at, 'Mon DD, YYYY at HH12:MI AM') AS time`,
+     RETURNING id, clerk_user_id AS "userId", message AS text, created_at AS "createdAt"`,
     [message, id, userId],
   )
   if (!result.rowCount) return NextResponse.json({ error: 'Message not found or not yours to edit.' }, { status: 404 })

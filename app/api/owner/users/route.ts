@@ -1,5 +1,8 @@
 import { auth, clerkClient } from '@clerk/nextjs/server'
+import { eq } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
+import { db } from '@/lib/db'
+import { chatMessages } from '@/lib/db/schema'
 
 const OWNER_EMAIL = 'darrylpeoples227@gmail.com'
 
@@ -52,7 +55,10 @@ export async function PATCH(request: Request) {
   if (body.action === 'unrank') updates.role = 'member'
   if (body.action === 'mute') updates.voiceMuted = true
   if (body.action === 'unmute') updates.voiceMuted = false
-  if (body.action === 'delete-messages') updates.messagesDeletedAt = new Date().toISOString()
+  if (body.action === 'delete-messages') {
+    await db.delete(chatMessages).where(eq(chatMessages.clerkUserId, body.userId))
+    updates.messagesDeletedAt = new Date().toISOString()
+  }
   if (body.action === 'delete-account') {
     await client.users.deleteUser(body.userId)
     return NextResponse.json({ ok: true })
