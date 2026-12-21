@@ -985,8 +985,8 @@ export default function Page() {
       </section>
 
       {showWelcomePdf && <div className="welcome-pdf-overlay" role="dialog" aria-label="INDEV V5 welcome"><iframe src="/indev-v5.pdf" title="INDEV V5 welcome PDF" /></div>}
-      <audio ref={startupSound} src="/wing5.wav" preload="auto" />
-      <audio ref={exitSound} src="/wing4.wav" preload="auto" />
+      <audio ref={startupSound} src="/sounds/startup.mp3" preload="auto" />
+      <audio ref={exitSound} src="/sounds/shutdown.mp3" preload="auto" />
 
       {isExiting && (
         <div className="exit-screen" role="status" aria-live="polite">
