@@ -203,6 +203,17 @@ export default function Page() {
     setTabs(remainingTabs)
     if (id === activeTabId) setActiveTabId(remainingTabs[remainingTabs.length - 1].id)
   }
+
+  function handleCloseTab(id: number) {
+    if (tabs.length === 1) return
+    const remainingTabs = tabs.filter((tab) => tab.id !== id)
+    const nextFocusId = id === activeTabId ? remainingTabs[remainingTabs.length - 1].id : activeTabId
+    closeTab(id)
+    // The focused close button unmounts with its tab, so hand focus to the active tab instead of losing it to <body>.
+    requestAnimationFrame(() => {
+      document.querySelector<HTMLButtonElement>(`.tab-select[data-tab-id="${nextFocusId}"]`)?.focus()
+    })
+  }
   const [isBookmarked, setIsBookmarked] = useState(false)
   const [bookmarks, setBookmarks] = useState<Array<{ id: string; name: string; url: string; icon: string }>>([])
   const [isExiting, setIsExiting] = useState(false)
@@ -743,17 +754,29 @@ export default function Page() {
       <header className="browser-chrome">
         <div className="tab-strip">
           {tabs.map((tab) => (
-            <button
-              className={`tab ${tab.id === activeTabId ? 'active-tab' : ''}`}
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTabId(tab.id)}
-              aria-label={`Switch to ${tab.title}`}
-            >
-              <Globe2 aria-hidden="true" />
-              <span>{tab.title}</span>
-              <X aria-hidden="true" onClick={(event) => { event.stopPropagation(); closeTab(tab.id) }} />
-            </button>
+            <div className={`tab ${tab.id === activeTabId ? 'active-tab' : ''}`} key={tab.id}>
+              <button
+                className="tab-select"
+                type="button"
+                data-tab-id={tab.id}
+                onClick={() => setActiveTabId(tab.id)}
+                aria-label={`Switch to ${tab.title}`}
+                aria-current={tab.id === activeTabId ? 'true' : undefined}
+              >
+                <Globe2 aria-hidden="true" />
+                <span>{tab.title}</span>
+              </button>
+              <button
+                className="tab-close"
+                type="button"
+                onClick={() => handleCloseTab(tab.id)}
+                aria-label={`Close ${tab.title}`}
+                disabled={tabs.length === 1}
+                title={tabs.length === 1 ? 'Cannot close the last tab' : `Close ${tab.title}`}
+              >
+                <X aria-hidden="true" />
+              </button>
+            </div>
           ))}
           <button className="new-tab" type="button" aria-label="Open new tab" onClick={addNewTab}><Plus aria-hidden="true" /></button>
         </div>
