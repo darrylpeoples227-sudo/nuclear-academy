@@ -958,7 +958,7 @@ export default function Page() {
         {!activeUrl && (
         <div className="home-content">
           <div className="hero-mark">
-            <img src="/nuclear-academy-emblem.png" alt="Nuclear Academy logo" />
+            <img src="/images/pentagram-icon.png" alt="Monochrome Academy logo" width={200} height={200} />
           </div>
           <h1 className="hero-title"><img src="/images/monochrome-academy-title.png" alt="Monochrome Academy" width={1024} height={183} /></h1>
           <p className="hero-copy">A friendly school for every student :D</p>

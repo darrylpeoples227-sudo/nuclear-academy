@@ -132,7 +132,7 @@ html, body { width: 100%; min-height: 100%; height: 100%; }
 .browser-select:hover { border-color: rgba(255,255,255,.5); }
 .browser-select:focus { outline: none; border-color: #00ff97; box-shadow: 0 0 8px rgba(0,255,151,.4); }
 .browser-select option { background: #002a09; color: #ffffff; }
-.hero-mark { display: grid; place-items: center; width: 60px; height: 60px; margin: 0 auto 22px; color: #00ff97; background: #000902; border: 1px solid rgba(156,140,255,.22); border-radius: 20px; box-shadow: 0 0 50px rgba(115,95,210,.18); }
+.hero-mark { display: grid; place-items: center; width: 60px; height: 60px; margin: 0 auto 22px; color: #000000; background: #ffffff; border: 1px solid rgba(0,0,0,.12); border-radius: 20px; box-shadow: 0 0 50px rgba(115,95,210,.18); }
 .hero-mark img { width: 48px; height: 48px; object-fit: contain; }
 h1 { margin: 0; font-size: clamp(36px, 6vw, 58px); letter-spacing: -.055em; line-height: 1.02; font-weight: 800; font-family: system-ui, -apple-system, sans-serif; text-transform: capitalize; color: #004a14; }
 .hero-title { display: flex; justify-content: center; }
