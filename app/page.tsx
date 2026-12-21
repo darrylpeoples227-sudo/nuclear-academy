@@ -844,8 +844,8 @@ export default function Page() {
           <Show when="signed-out">
             <aside className="chat-auth-gate" aria-label="Sign in to chat">
               <div className="chat-auth-card">
-                <div className="ai-orb">N</div>
-                <h2>Join the Global Server</h2>
+  <div className="ai-orb chat-auth-face"><img src="/images/chat-auth-face.webp" alt="" width={64} height={64} /></div>
+  <h2>Join the Global Server</h2>
                 <p>Sign in or create an account before chatting online, joining servers, or sharing invite codes.</p>
                 <div className="chat-auth-actions"><SignInButton mode="modal"><button type="button" className="auth-primary">Sign in</button></SignInButton><SignUpButton mode="modal"><button type="button" className="auth-secondary">Create account</button></SignUpButton></div>
                 <button type="button" className="auth-dismiss" onClick={() => setAssistantOpen(false)}>Maybe later</button>
