@@ -4,8 +4,8 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Nuclear Academy',
-  description: 'Nuclear Academy is a private, fast browser and learning space.',
+  title: 'Monochrome Academy',
+  description: 'Monochrome Academy is a private, fast browser and learning space.',
   generator: 'v0.app',
   icons: {
     icon: [
