@@ -220,9 +220,9 @@ export default function Page() {
   const [panicCombo, setPanicCombo] = useState('Control+Shift+X')
   const [antiClose, setAntiClose] = useState(false)
   const [customCursor, setCustomCursor] = useState(false)
-  const [backgroundColor, setBackgroundColor] = useState('#7eff84')
-  const [backgroundImage, setBackgroundImage] = useState('')
-  const [cloakName, setCloakName] = useState('Nuclear Academy')
+  const [backgroundColor, setBackgroundColor] = useState('#cacaca')
+  const [backgroundImage, setBackgroundImage] = useState('/backgrounds/tetons-snake-river.jpg')
+  const [cloakName, setCloakName] = useState('Monochrome Academy')
   const [cloakLogo, setCloakLogo] = useState('/nuclear-academy-emblem.png')
   const importInput = useRef<HTMLInputElement>(null)
   const startupSound = useRef<HTMLAudioElement>(null)
@@ -725,7 +725,7 @@ export default function Page() {
   }
 
   function resetSettings() {
-    setPanicUrl('https://www.google.com'); setPanicCombo('Control+Shift+X'); setAntiClose(false); setCustomCursor(false); setBackgroundColor('#7eff84'); setBackgroundImage(''); setCloakName('Nuclear Academy'); setCloakLogo('/nuclear-academy-emblem.png'); setSelectedBrowser('google')
+    setPanicUrl('https://www.google.com'); setPanicCombo('Control+Shift+X'); setAntiClose(false); setCustomCursor(false); setBackgroundColor('#cacaca'); setBackgroundImage('/backgrounds/tetons-snake-river.jpg'); setCloakName('Monochrome Academy'); setCloakLogo('/nuclear-academy-emblem.png'); setSelectedBrowser('google')
   }
 
   function handleBackgroundImage(event: React.ChangeEvent<HTMLInputElement>) {
@@ -844,8 +844,8 @@ export default function Page() {
           <Show when="signed-out">
             <aside className="chat-auth-gate" aria-label="Sign in to chat">
               <div className="chat-auth-card">
-                <div className="ai-orb">N</div>
-                <h2>Join the Global Server</h2>
+  <div className="ai-orb chat-auth-face"><img src="/images/chat-auth-face.webp" alt="" width={64} height={64} /></div>
+  <h2>Join the Global Server</h2>
                 <p>Sign in or create an account before chatting online, joining servers, or sharing invite codes.</p>
                 <div className="chat-auth-actions"><SignInButton mode="modal"><button type="button" className="auth-primary">Sign in</button></SignInButton><SignUpButton mode="modal"><button type="button" className="auth-secondary">Create account</button></SignUpButton></div>
                 <button type="button" className="auth-dismiss" onClick={() => setAssistantOpen(false)}>Maybe later</button>
@@ -898,6 +898,7 @@ export default function Page() {
               </nav>
             </div>}
             <LiveChat
+              key={`${activeServerId ?? 'global'}:${activeServerChannelId ?? activeTextChannel}`}
               channel={activeTextChannel}
               serverId={activeServerId}
               serverChannelId={activeServerChannelId}
@@ -957,9 +958,9 @@ export default function Page() {
         {!activeUrl && (
         <div className="home-content">
           <div className="hero-mark">
-            <img src="/nuclear-academy-emblem.png" alt="Nuclear Academy logo" />
+            <img src="/images/moon-icon.webp" alt="Monochrome Academy logo" width={220} height={220} />
           </div>
-          <h1>Nuclear Academy</h1>
+          <h1 className="hero-title"><img src="/images/monochrome-academy-title.png" alt="Monochrome Academy" width={1024} height={183} /></h1>
           <p className="hero-copy">A friendly school for every student :D</p>
           <form className="hero-search" onSubmit={navigate}>
             <Search />
@@ -984,8 +985,8 @@ export default function Page() {
       </section>
 
       {showWelcomePdf && <div className="welcome-pdf-overlay" role="dialog" aria-label="INDEV V5 welcome"><iframe src="/indev-v5.pdf" title="INDEV V5 welcome PDF" /></div>}
-      <audio ref={startupSound} src="/wing5.wav" preload="auto" />
-      <audio ref={exitSound} src="/wing4.wav" preload="auto" />
+      <audio ref={startupSound} src="/sounds/startup.mp3" preload="auto" />
+      <audio ref={exitSound} src="/sounds/shutdown.mp3" preload="auto" />
 
       {isExiting && (
         <div className="exit-screen" role="status" aria-live="polite">
